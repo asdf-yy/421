@@ -1,0 +1,2215 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYPER RACING · 超跑艺术鉴赏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: #050508;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            cursor: crosshair;
+        }
+
+        /* 点击三角形效果容器 */
+        .click-triangle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        /* 单个三角形 */
+        .click-triangle {
+            position: absolute;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            animation: triangleSpread 1.2s ease-out forwards;
+        }
+
+        /* 蓝色三角形 */
+        .click-triangle.blue {
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 16px solid #00f0ff;
+            filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.8));
+        }
+
+        /* 红色三角形 */
+        .click-triangle.red {
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 16px solid #ff00cc;
+            filter: drop-shadow(0 0 6px rgba(255, 0, 204, 0.8));
+        }
+
+        /* 扩散动画 */
+        @keyframes triangleSpread {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
+            30% {
+                opacity: 0.9;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(360deg) scale(0.2);
+            }
+        }
+
+        /* 全屏模块 */
+        .module {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 100px 20px 20px;
+        }
+
+        /* Box2 特殊布局 */
+        #box2 {
+            justify-content: flex-start;
+        }
+
+        /* 导航栏（未来毛玻璃） */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 25px 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(12px);
+            z-index: 999;
+        }
+
+        .nav-item {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 18px;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover {
+            color: #00f0ff;
+            text-shadow: 0 0 10px #00f0ff;
+        }
+
+        /* -------------------------- */
+        /* 首页 · 几何图形车辆动画 */
+        /* -------------------------- */
+        #box1 {
+            background: radial-gradient(circle at 80% 50%, #101025 0%, #050508 50%, #0a0a15 100%);
+            position: relative;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 科幻风格动态几何背景 */
+        .scifi-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            perspective: 1000px;
+        }
+
+        /* 几何图形基础样式 */
+        .floating-shape {
+            position: absolute;
+            transform-style: preserve-3d;
+            opacity: 0.6;
+        }
+
+        /* 形状1 - 八面体 */
+        .shape-octahedron {
+            width: 120px;
+            height: 120px;
+            top: 15%;
+            left: 10%;
+            animation: float1 12s ease-in-out infinite, rotate1 20s linear infinite;
+        }
+
+        .shape-octahedron::before,
+        .shape-octahedron::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+        }
+
+        .shape-octahedron::before {
+            top: 0;
+            border-bottom: 104px solid rgba(59, 201, 255, 0.4);
+            transform-origin: bottom center;
+            animation: pulse1 3s ease-in-out infinite;
+        }
+
+        .shape-octahedron::after {
+            bottom: 0;
+            border-top: 104px solid rgba(255, 102, 204, 0.3);
+            transform-origin: top center;
+            animation: pulse2 3s ease-in-out infinite 1.5s;
+        }
+
+        /* 形状2 - 立方体框架 */
+        .shape-cube {
+            width: 80px;
+            height: 80px;
+            top: 60%;
+            right: 15%;
+            animation: float2 15s ease-in-out infinite, rotate2 25s linear infinite;
+        }
+
+        .cube-frame {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: cubeRotate 8s linear infinite;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(137, 240, 255, 0.5);
+            background: rgba(137, 240, 255, 0.1);
+        }
+
+        .cube-face.front  { transform: translateZ(40px); }
+        .cube-face.back   { transform: rotateY(180deg) translateZ(40px); }
+        .cube-face.right  { transform: rotateY(90deg) translateZ(40px); }
+        .cube-face.left   { transform: rotateY(-90deg) translateZ(40px); }
+        .cube-face.top    { transform: rotateX(90deg) translateZ(40px); }
+        .cube-face.bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        /* 形状3 - 圆环组合 */
+        .shape-rings {
+            width: 150px;
+            height: 150px;
+            top: 30%;
+            right: 5%;
+            animation: float3 18s ease-in-out infinite, rotate3 30s linear infinite;
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(rgba(59, 201, 255, 0.6), rgba(255, 102, 204, 0.6)) border-box;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: ringPulse 4s ease-in-out infinite;
+        }
+
+        .ring:nth-child(1) {
+            width: 100%;
+            height: 100%;
+            animation-delay: 0s;
+        }
+
+        .ring:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            animation-delay: 1s;
+            transform: rotateX(60deg);
+        }
+
+        .ring:nth-child(3) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            animation-delay: 2s;
+            transform: rotateY(45deg);
+        }
+
+        /* 形状4 - 星形多面体 */
+        .shape-star {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            left: 20%;
+            animation: float4 14s ease-in-out infinite, rotate4 22s linear infinite;
+        }
+
+        .star-poly {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            animation: starPulse 5s ease-in-out infinite;
+        }
+
+        .star-poly::before,
+        .star-poly::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .star-poly::before {
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 87px solid rgba(255, 102, 204, 0.5);
+            animation: starRotate1 6s linear infinite;
+        }
+
+        .star-poly::after {
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-top: 87px solid rgba(59, 201, 255, 0.4);
+            animation: starRotate2 8s linear infinite reverse;
+        }
+
+        /* 发光效果 */
+        .floating-shape::before,
+        .floating-shape::after {
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+
+        /* 动画关键帧 */
+        @keyframes float1 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateY(0deg); }
+            25% { transform: translate3d(30px, -20px, 50px) rotateY(90deg); }
+            50% { transform: translate3d(-20px, -40px, 80px) rotateY(180deg); }
+            75% { transform: translate3d(40px, -10px, 30px) rotateY(270deg); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg); }
+            25% { transform: translate3d(-40px, 30px, 60px) rotateX(120deg); }
+            50% { transform: translate3d(20px, 50px, 40px) rotateX(240deg); }
+            75% { transform: translate3d(-30px, 20px, 70px) rotateX(360deg); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); }
+            33% { transform: translate3d(25px, 40px, 50px) rotateZ(120deg); }
+            66% { transform: translate3d(-35px, 25px, 60px) rotateZ(240deg); }
+        }
+
+        @keyframes float4 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+            25% { transform: translate3d(50px, -30px, 40px) rotateX(90deg) rotateY(90deg); }
+            50% { transform: translate3d(30px, -50px, 70px) rotateX(180deg) rotateY(180deg); }
+            75% { transform: translate3d(10px, -20px, 50px) rotateX(270deg) rotateY(270deg); }
+        }
+
+        @keyframes rotate1 {
+            from { transform: rotateY(0deg) rotateX(0deg); }
+            to { transform: rotateY(360deg) rotateX(360deg); }
+        }
+
+        @keyframes rotate2 {
+            from { transform: rotateX(0deg) rotateZ(0deg); }
+            to { transform: rotateX(360deg) rotateZ(360deg); }
+        }
+
+        @keyframes rotate3 {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        @keyframes rotate4 {
+            from { transform: rotateZ(0deg); }
+            to { transform: rotateZ(360deg); }
+        }
+
+        @keyframes cubeRotate {
+            from { transform: rotateX(-20deg) rotateY(-30deg); }
+            to { transform: rotateX(340deg) rotateY(330deg); }
+        }
+
+        @keyframes pulse1 {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        @keyframes pulse2 {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.05); }
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        @keyframes starPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes starRotate1 {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes starRotate2 {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* -------------------------- */
+        /* 3D漂浮背景图片样式 - 均匀分布 */
+        /* -------------------------- */
+        .bg-image-3d {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0;
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform, opacity;
+            filter: blur(0.5px) brightness(0.85);
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .bg-image-3d.active {
+            opacity: 0.45;
+        }
+
+        .bg-image-3d.img1 {
+            width: 18vw;
+            height: 18vw;
+            max-width: 200px;
+            max-height: 200px;
+            top: 5%;
+            left: 5%;
+            background-image: url('1.jpg');
+        }
+
+        .bg-image-3d.img2 {
+            width: 20vw;
+            height: 20vw;
+            max-width: 220px;
+            max-height: 220px;
+            top: 5%;
+            left: 38%;
+            background-image: url('2.jpg');
+        }
+
+        .bg-image-3d.img3 {
+            width: 18vw;
+            height: 18vw;
+            max-width: 200px;
+            max-height: 200px;
+            top: 5%;
+            right: 5%;
+            background-image: url('3.jpg');
+        }
+
+        .bg-image-3d.img4 {
+            width: 22vw;
+            height: 22vw;
+            max-width: 240px;
+            max-height: 240px;
+            top: 38%;
+            left: 12%;
+            background-image: url('4.jpg');
+        }
+
+        .bg-image-3d.img5 {
+            width: 20vw;
+            height: 20vw;
+            max-width: 220px;
+            max-height: 220px;
+            top: 38%;
+            right: 12%;
+            background-image: url('5.jpg');
+        }
+
+        .bg-image-3d.img6 {
+            width: 18vw;
+            height: 18vw;
+            max-width: 200px;
+            max-height: 200px;
+            bottom: 8%;
+            left: 25%;
+            background-image: url('6.jpg');
+        }
+
+        .bg-image-3d.img7 {
+            width: 19vw;
+            height: 19vw;
+            max-width: 210px;
+            max-height: 210px;
+            bottom: 8%;
+            right: 25%;
+            background-image: url('7.webp');
+        }
+
+        /* 3D漂浮移动动画 - 各图片独立浮动 */
+        @keyframes float3d1 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(15deg) rotateY(-10deg); }
+            25% { transform: translate3d(20px, -25px, 35px) rotateX(35deg) rotateY(25deg); }
+            50% { transform: translate3d(-10px, -40px, 50px) rotateX(55deg) rotateY(45deg); }
+            75% { transform: translate3d(25px, -15px, 25px) rotateX(25deg) rotateY(15deg); }
+        }
+
+        @keyframes float3d2 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(-20deg) rotateY(15deg); }
+            25% { transform: translate3d(-25px, 20px, 40px) rotateX(10deg) rotateY(40deg); }
+            50% { transform: translate3d(15px, 35px, 30px) rotateX(-15deg) rotateY(60deg); }
+            75% { transform: translate3d(-20px, 10px, 45px) rotateX(30deg) rotateY(20deg); }
+        }
+
+        @keyframes float3d3 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(10deg) rotateY(20deg); }
+            25% { transform: translate3d(30px, -10px, 35px) rotateX(45deg) rotateY(-10deg); }
+            50% { transform: translate3d(10px, 25px, 50px) rotateX(65deg) rotateY(30deg); }
+            75% { transform: translate3d(-15px, -20px, 30px) rotateX(20deg) rotateY(-20deg); }
+        }
+
+        @keyframes float3d4 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(-15deg) rotateY(-25deg); }
+            25% { transform: translate3d(-30px, 25px, 45px) rotateX(20deg) rotateY(50deg); }
+            50% { transform: translate3d(20px, 40px, 35px) rotateX(-25deg) rotateY(70deg); }
+            75% { transform: translate3d(-35px, 8px, 50px) rotateX(40deg) rotateY(25deg); }
+        }
+
+        @keyframes float3d5 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(25deg) rotateY(-15deg); }
+            25% { transform: translate3d(25px, -30px, 40px) rotateX(50deg) rotateY(15deg); }
+            50% { transform: translate3d(-15px, 35px, 55px) rotateX(70deg) rotateY(-25deg); }
+            75% { transform: translate3d(10px, -10px, 30px) rotateX(35deg) rotateY(35deg); }
+        }
+
+        @keyframes float3d6 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(-25deg) rotateY(10deg); }
+            25% { transform: translate3d(-20px, -15px, 35px) rotateX(5deg) rotateY(35deg); }
+            50% { transform: translate3d(30px, 25px, 50px) rotateX(-20deg) rotateY(55deg); }
+            75% { transform: translate3d(-10px, 35px, 40px) rotateX(45deg) rotateY(-15deg); }
+        }
+
+        @keyframes float3d7 {
+            0%, 100% { transform: translate3d(0, 0, 0) rotateX(20deg) rotateY(25deg); }
+            25% { transform: translate3d(15px, 30px, 45px) rotateX(40deg) rotateY(-20deg); }
+            50% { transform: translate3d(-25px, -20px, 35px) rotateX(60deg) rotateY(40deg); }
+            75% { transform: translate3d(20px, 15px, 50px) rotateX(15deg) rotateY(-35deg); }
+        }
+
+        /* 各图片应用独立3D动画 */
+        .bg-image-3d.img1 { animation: float3d1 18s ease-in-out infinite; }
+        .bg-image-3d.img2 { animation: float3d2 20s ease-in-out infinite; animation-delay: -3s; }
+        .bg-image-3d.img3 { animation: float3d3 16s ease-in-out infinite; animation-delay: -7s; }
+        .bg-image-3d.img4 { animation: float3d4 22s ease-in-out infinite; animation-delay: -2s; }
+        .bg-image-3d.img5 { animation: float3d5 19s ease-in-out infinite; animation-delay: -5s; }
+        .bg-image-3d.img6 { animation: float3d6 17s ease-in-out infinite; animation-delay: -8s; }
+        .bg-image-3d.img7 { animation: float3d7 21s ease-in-out infinite; animation-delay: -4s; }
+
+        /* 响应式适配 - 均匀分布 */
+        @media (max-width: 1200px) {
+            .bg-image-3d {
+                opacity: 0.4;
+            }
+            .bg-image-3d.img1 { width: 16vw; height: 16vw; max-width: 180px; max-height: 180px; }
+            .bg-image-3d.img2 { width: 18vw; height: 18vw; max-width: 200px; max-height: 200px; }
+            .bg-image-3d.img3 { width: 16vw; height: 16vw; max-width: 180px; max-height: 180px; }
+            .bg-image-3d.img4 { width: 20vw; height: 20vw; max-width: 220px; max-height: 220px; }
+            .bg-image-3d.img5 { width: 18vw; height: 18vw; max-width: 200px; max-height: 200px; }
+            .bg-image-3d.img6 { width: 16vw; height: 16vw; max-width: 180px; max-height: 180px; }
+            .bg-image-3d.img7 { width: 17vw; height: 17vw; max-width: 190px; max-height: 190px; }
+        }
+
+        @media (max-width: 992px) {
+            .bg-image-3d.img1 { top: 5%; left: 3%; }
+            .bg-image-3d.img2 { top: 5%; left: 36%; }
+            .bg-image-3d.img3 { top: 5%; right: 3%; }
+            .bg-image-3d.img4 { top: 36%; left: 8%; }
+            .bg-image-3d.img5 { top: 36%; right: 8%; }
+            .bg-image-3d.img6 { bottom: 6%; left: 22%; }
+            .bg-image-3d.img7 { bottom: 6%; right: 22%; }
+        }
+
+        @media (max-width: 768px) {
+            .bg-image-3d {
+                opacity: 0.35;
+            }
+            .bg-image-3d.img1 { width: 28vw; height: 28vw; max-width: 150px; max-height: 150px; top: 4%; left: 4%; }
+            .bg-image-3d.img2 { width: 30vw; height: 30vw; max-width: 160px; max-height: 160px; top: 4%; left: 35%; }
+            .bg-image-3d.img3 { width: 28vw; height: 28vw; max-width: 150px; max-height: 150px; top: 4%; right: 4%; }
+            .bg-image-3d.img4 { width: 32vw; height: 32vw; max-width: 170px; max-height: 170px; top: 35%; left: 5%; }
+            .bg-image-3d.img5 { width: 30vw; height: 30vw; max-width: 160px; max-height: 160px; top: 35%; right: 5%; }
+            .bg-image-3d.img6 { width: 28vw; height: 28vw; max-width: 150px; max-height: 150px; bottom: 5%; left: 20%; }
+            .bg-image-3d.img7 { width: 29vw; height: 29vw; max-width: 155px; max-height: 155px; bottom: 5%; right: 20%; }
+        }
+
+        @media (max-width: 480px) {
+            .bg-image-3d {
+                opacity: 0.3;
+            }
+            .bg-image-3d.img1 { width: 35vw; height: 35vw; top: 3%; left: 3%; }
+            .bg-image-3d.img2 { width: 38vw; height: 38vw; top: 3%; left: 32%; }
+            .bg-image-3d.img3 { width: 35vw; height: 35vw; top: 3%; right: 3%; }
+            .bg-image-3d.img4 { width: 40vw; height: 40vw; top: 33%; left: 3%; }
+            .bg-image-3d.img5 { width: 38vw; height: 38vw; top: 33%; right: 3%; }
+            .bg-image-3d.img6 { width: 35vw; height: 35vw; bottom: 4%; left: 15%; }
+            .bg-image-3d.img7 { width: 36vw; height: 36vw; bottom: 4%; right: 15%; }
+        }
+
+        .car-wrapper {
+            position: absolute;
+            left: -80%;
+            top: 52%;
+            transform: translateY(-50%);
+            width: 75%;
+            z-index: 2;
+            animation: carIn 2.8s cubic-bezier(0.2,0.7,0.3,1) forwards;
+        }
+
+        /* 几何图形车辆 *            height: 100vh;
+                    justify-content: center;
+                    padding: 20px;
+                    font-size: 15px;
+                /* 首页 · 未来赛车左侧驶入动画 */
+                /
+        .geometry-car {
+            position: relative;
+            width: 100%;
+            height: 84.5px; /* 65px × 1.3 */
+        }
+
+        /* 车身 —— 极简流线型 */
+        .body {
+            position: absolute;
+            width: 123.5px; /* 95px × 1.3 */
+            height: 29.25px; /* 22.5px × 1.3 */
+            top: -14.3px; /* -11px × 1.3 */
+            left: 32.5px; /* 25px × 1.3 */
+            background: #222;
+            border-radius: 14.625px; /* 11.25px × 1.3 */
+        }
+
+        /* 车头尖 */
+        .nose {
+            position: absolute;
+            width: 19.5px; /* 15px × 1.3 */
+            height: 22.75px; /* 17.5px × 1.3 */
+            top: -11.05px; /* -8.5px × 1.3 */
+            left: 136.5px; /* 105px × 1.3 */
+            background: #222;
+            border-radius: 0 11.375px 11.375px 0; /* 8.75px × 1.3 */
+        }
+
+        /* -------------------------- */
+        /* 车顶梯形驾驶舱 + 流动彩色 */
+        /* -------------------------- */
+        .cockpit {
+            position: absolute;
+            width: 39px; /* 30px × 1.3 */
+            height: 16.25px; /* 12.5px × 1.3 */
+            top: -24.05px; /* -18.5px × 1.3 */
+            left: 65px; /* 50px × 1.3 */
+            /* 梯形形状 */
+            clip-path: polygon(15% 0, 85% 0, 100% 100%, 0% 100%);
+            /* 流动渐变色 */
+            background: linear-gradient(90deg, #00fff7, #ff0066, #00fff7);
+            background-size: 200% 100%;
+            animation: flowColor 2s linear infinite;
+        }
+
+        /* -------------------------- */
+        /* 侧边线条：对称等距 + 流动彩色 */
+        /* -------------------------- */
+        .line {
+            position: absolute;
+            width: 123.5px; /* 95px × 1.3 */
+            height: 1.95px; /* 1.5px × 1.3 */
+            top: 0.325px; /* 0.25px × 1.3 */
+            left: 32.5px; /* 25px × 1.3 */
+            /* 流动彩色渐变 */
+            background: linear-gradient(90deg, #00fff7, #ff0066, #00fff7);
+            background-size: 200% 100%;
+            border-radius: 0.975px; /* 0.75px × 1.3 */
+            animation: flowColor 2s linear infinite;
+        }
+
+        /* 车轮（简约） */
+        .wheel {
+            position: absolute;
+            width: 19.5px; /* 15px × 1.3 */
+            height: 19.5px; /* 15px × 1.3 */
+            border-radius: 50%;
+            background: #111;
+            box-shadow: 0 0 0 2.6px #333; /* 2px × 1.3 */
+        }
+
+        .wheel.front {
+            top: -1.3px; /* -1px × 1.3 */
+            left: 113.75px; /* 87.5px × 1.3 */
+        }
+
+        .wheel.rear {
+            top: -1.3px; /* -1px × 1.3 */
+            left: 42.25px; /* 32.5px × 1.3 */
+        }
+
+        /* ========================================
+           科幻风格视觉拖尾特效系统
+           特性：发光粒子、动态渐变、几何光效、层次感
+        ======================================== */
+
+        /* 主拖尾容器 */
+        .sci-fi-trail {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 78px; /* 60px × 1.3 */
+            pointer-events: none;
+            z-index: 5;
+            overflow: visible;
+        }
+
+        /* -------------------------- */
+        /* 发光粒子效果 */
+        /* -------------------------- */
+        .particle {
+            position: absolute;
+            width: 5.2px; /* 4px × 1.3 */
+            height: 5.2px; /* 4px × 1.3 */
+            background: radial-gradient(circle, #00f0ff 0%, transparent 70%);
+            border-radius: 50%;
+            animation: particleFloat 2s ease-out infinite;
+            box-shadow: 0 0 13px #00f0ff, 0 0 26px #00f0ff, 0 0 39px #00f0ff; /* 10/20/30px × 1.3 */
+        }
+
+        .particle:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 80%; left: 20%; animation-delay: 0.2s; }
+        .particle:nth-child(3) { top: 50%; left: 30%; animation-delay: 0.4s; }
+        .particle:nth-child(4) { top: 30%; left: 40%; animation-delay: 0.6s; }
+        .particle:nth-child(5) { top: 70%; left: 50%; animation-delay: 0.8s; }
+        .particle:nth-child(6) { top: 40%; left: 60%; animation-delay: 1s; }
+        .particle:nth-child(7) { top: 60%; left: 70%; animation-delay: 1.2s; }
+        .particle:nth-child(8) { top: 50%; left: 80%; animation-delay: 1.4s; }
+        .particle:nth-child(9) { top: 25%; left: 85%; animation-delay: 1.6s; }
+        .particle:nth-child(10) { top: 75%; left: 90%; animation-delay: 1.8s; }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 0;
+                transform: translateX(0) scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: translateX(-20px) scale(1);
+            }
+            80% {
+                opacity: 0.8;
+                transform: translateX(-80px) scale(0.8);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-120px) scale(0.3);
+            }
+        }
+
+        /* -------------------------- */
+        /* 动态渐变主拖尾 */
+        /* -------------------------- */
+        .main-trail {
+            position: absolute;
+            left: -5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 110%;
+            height: 8px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                #ff00cc 10%, 
+                #00f0ff 30%, 
+                #00fff7 50%, 
+                #00f0ff 70%, 
+                #ff00cc 90%, 
+                transparent 100%
+            );
+            border-radius: 4px;
+            animation: trailPulse 1.5s ease-in-out infinite;
+            filter: blur(2px);
+        }
+
+        .main-trail::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255,0,204,0.3) 10%, 
+                rgba(0,240,255,0.3) 50%, 
+                rgba(255,0,204,0.3) 90%, 
+                transparent 100%
+            );
+            border-radius: 6px;
+            animation: trailGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes trailPulse {
+            0%, 100% {
+                opacity: 0.7;
+                transform: translateY(-50%) scaleX(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-50%) scaleX(1.05);
+            }
+        }
+
+        @keyframes trailGlow {
+            0%, 100% {
+                opacity: 0.3;
+                filter: blur(8px);
+            }
+            50% {
+                opacity: 0.6;
+                filter: blur(12px);
+            }
+        }
+
+        /* -------------------------- */
+        /* 几何形态光效 - 三角形光刃 */
+        /* -------------------------- */
+        .light-blade {
+            position: absolute;
+            width: 0;
+            height: 0;
+            animation: bladeSweep 2s ease-in-out infinite;
+        }
+
+        .light-blade.top {
+            top: 0;
+            border-left: 80px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid rgba(0,240,255,0.6);
+            animation-delay: 0s;
+        }
+
+        .light-blade.bottom {
+            bottom: 0;
+            border-left: 80px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 20px solid rgba(255,0,204,0.6);
+            animation-delay: 1s;
+        }
+
+        @keyframes bladeSweep {
+            0% {
+                left: 0;
+                opacity: 0;
+                transform: scaleX(0.5);
+            }
+            30% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+            70% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+            100% {
+                left: 100%;
+                opacity: 0;
+                transform: scaleX(0.5);
+            }
+        }
+
+        /* -------------------------- */
+        /* 光晕扩散效果 */
+        /* -------------------------- */
+        .glow-ring {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(0,240,255,0.5);
+            border-radius: 50%;
+            animation: ringExpand 2.5s ease-out infinite;
+        }
+
+        .glow-ring:nth-child(2) { animation-delay: 0.5s; }
+        .glow-ring:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes ringExpand {
+            0% {
+                opacity: 1;
+                transform: translateY(-50%) scale(0.3);
+                left: 0;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50%) scale(2);
+                left: -50px;
+            }
+        }
+
+        /* -------------------------- */
+        /* 能量波纹效果 */
+        /* -------------------------- */
+        .energy-wave {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                #00f0ff 20%, 
+                #ff00cc 50%, 
+                #00f0ff 80%, 
+                transparent 100%
+            );
+            animation: waveTravel 1.8s linear infinite;
+            opacity: 0.6;
+        }
+
+        .energy-wave:nth-child(2) { animation-delay: 0.6s; }
+        .energy-wave:nth-child(3) { animation-delay: 1.2s; }
+
+        @keyframes waveTravel {
+            0% {
+                transform: translateY(-50%) translateX(0);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-50%) translateX(-150px);
+                opacity: 0;
+            }
+        }
+
+        /* -------------------------- */
+        /* 几何图形尾迹 */
+        /* -------------------------- */
+        .geo-trail {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: geoMove 2s ease-out infinite;
+        }
+
+        .geo-trail.square {
+            width: 8px;
+            height: 8px;
+            background: rgba(0,240,255,0.7);
+            animation-delay: 0s;
+        }
+
+        .geo-trail.circle {
+            width: 6px;
+            height: 6px;
+            background: rgba(255,0,204,0.7);
+            border-radius: 50%;
+            animation-delay: 0.3s;
+        }
+
+        .geo-trail.triangle {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 10px solid rgba(0,240,255,0.5);
+            animation-delay: 0.6s;
+        }
+
+        .geo-trail.diamond {
+            width: 6px;
+            height: 6px;
+            background: rgba(255,0,204,0.5);
+            transform: translateY(-50%) rotate(45deg);
+            animation-delay: 0.9s;
+        }
+
+        @keyframes geoMove {
+            0% {
+                left: 0;
+                opacity: 1;
+                transform: translateY(-50%) scale(1);
+            }
+            100% {
+                left: -100px;
+                opacity: 0;
+                transform: translateY(-50%) scale(0.3);
+            }
+        }
+
+        /* -------------------------- */
+        /* 速度感应效果 */
+        /* -------------------------- */
+        .speed-indicator {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff00cc, #00f0ff);
+            border-radius: 2px;
+            animation: speedPulse 0.8s ease-in-out infinite;
+            filter: blur(1px);
+        }
+
+        @keyframes speedPulse {
+            0%, 100% {
+                width: 100px;
+                opacity: 0.7;
+            }
+            50% {
+                width: 180px;
+                opacity: 1;
+            }
+        }
+
+        /* -------------------------- */
+        /* 核心：彩色流动动画 */
+        /* -------------------------- */
+        @keyframes flowColor {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        @keyframes carIn {
+            0% { left: -80%; }
+            100% { left: calc(33.33% - 310px); }
+        }
+
+        /* 原有拖尾样式（已废弃） */
+        .trail {
+            display: none;
+        }
+
+        /* -------------------------- */
+        /* 大师级文字排版（高级极简） */
+        /* -------------------------- */
+        .title {
+            font-size: 108px;
+            font-weight: 200;
+            letter-spacing: 6px;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #00f0ff, #ff00cc);
+            -webkit-background-clip: text;
+            color: transparent;
+            opacity: 0;
+            animation: txt 1.6s ease 1.2s forwards;
+            z-index: 10;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 34px;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.6);
+            opacity: 0;
+            animation: txt 1.6s ease 1.6s forwards;
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes txt {
+            from { opacity:0; transform: translateY(20px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        /* 按钮 */
+        .btn {
+            margin-top: 50px;
+            padding: 14px 40px;
+            border: 1px solid rgba(0,240,255,0.5);
+            background: rgba(0,240,255,0.05);
+            color: #fff;
+            font-size: 28px;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: 0.4s;
+            opacity: 0;
+            animation: txt 1.6s ease 2s forwards;
+            z-index: 10;
+            position: relative;
+        }
+
+        .btn:hover {
+            background: #00f0ff;
+            color: #000;
+            box-shadow: 0 0 30px #00f0ff;
+        }
+
+        /* -------------------------- */
+        /* 各页面风格（艺术渐变背景） */
+        /* -------------------------- */
+        #box2 { background: linear-gradient(to bottom right, #0f1630, #1a1a2e); }
+        #box3 {
+            background: linear-gradient(to bottom right, #03060e, #091a2c);
+            position: relative;
+            overflow: hidden;
+        }
+        #box3 #flowCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        #box3 .box3-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -50px;
+        }
+
+        /* 三角形分布布局 */
+        .design-highlights {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 25px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .design-highlights .geo-card {
+            width: 280px;
+            height: 160px;
+            padding: 25px;
+            background: rgba(10, 22, 40, 0.7);
+            border: 1px solid rgba(59, 201, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .design-highlights .geo-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 201, 255, 0.6);
+            box-shadow: 0 10px 40px rgba(59, 201, 255, 0.2);
+        }
+
+        .design-highlights .geo-card:nth-child(1) {
+            align-self: flex-start;
+            margin-left: 5%;
+        }
+
+        .design-highlights .geo-card:nth-child(2) {
+            align-self: flex-end;
+            margin-right: 5%;
+        }
+
+        .design-highlights .geo-card:nth-child(3) {
+            align-self: flex-start;
+            margin-left: 15%;
+        }
+
+        .design-highlights .geo-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #3bc9ff, #ff66cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .design-highlights .geo-card h4 {
+            font-size: 22px;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .design-highlights .geo-card p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            letter-spacing: 1px;
+        }
+
+        /* 响应式三角形布局 */
+        @media (min-width: 900px) {
+            .design-highlights {
+                position: relative;
+                height: 380px;
+            }
+
+            .design-highlights .geo-card {
+                position: absolute;
+                height: 160px;
+            }
+
+            .design-highlights .geo-card:nth-child(1) {
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                margin-left: 0;
+            }
+
+            .design-highlights .geo-card:nth-child(2) {
+                bottom: 25px;
+                left: 20%;
+                transform: translateX(-50%);
+                margin-right: 0;
+            }
+
+            .design-highlights .geo-card:nth-child(3) {
+                bottom: 25px;
+                right: 20%;
+                transform: translateX(50%);
+                margin-left: 0;
+            }
+        }
+
+        #box4 { background: linear-gradient(to bottom right, #2b1e22, #3b2a2f); }
+        #box5 { background: linear-gradient(to bottom right, #0f0f12, #121218); }
+
+        /* 页面统一标题 */
+        .page-title {
+            font-size: 88px;
+            font-weight: 200;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #00f0ff, #ff00cc);
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 30px;
+        }
+
+        .page-desc {
+            font-size: 32px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+            max-width: 800px;
+            line-height: 1.8;
+        }
+
+        /* -------------------------- */
+        /* Box2 图片画廊布局 */
+        /* -------------------------- */
+        .gallery-container {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 20px;
+            margin-top: 40px;
+            flex-shrink: 0;
+        }
+
+        .gallery-row {
+            display: flex;
+            gap: 10px;
+            overflow: hidden;
+            padding: 10px 30px;
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .gallery-item {
+            flex-shrink: 0;
+            width: 100px;
+            height: 75px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        box-shadow 0.3s ease,
+                        opacity 0.5s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 30px rgba(0, 240, 255, 0.3);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-row-wrapper {
+            display: flex;
+            gap: 10px;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            padding: 0 10px;
+        }
+
+        .scroll-hint {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            color: rgba(255,255,255,0.4);
+            font-size: 24px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .scroll-hint:hover {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .scroll-indicator {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid rgba(255,255,255,0.4);
+            border-bottom: 2px solid rgba(255,255,255,0.4);
+            transform: rotate(45deg);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .scroll-hint:hover .scroll-indicator {
+            border-color: rgba(255,255,255,0.8);
+        }
+
+        .scroll-hint.expanded .scroll-indicator {
+            transform: rotate(225deg);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: rotate(45deg) translate(0, 0); }
+            40% { transform: rotate(45deg) translate(5px, 5px); }
+            60% { transform: rotate(45deg) translate(3px, 3px); }
+        }
+
+        /* 展开后的网格布局 */
+        .expanded-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .expanded-gallery.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .expanded-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            aspect-ratio: 4/3;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .expanded-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,240,255,0.3);
+        }
+
+        .expanded-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .expanded-item:hover img {
+            transform: scale(1.1);
+        }
+
+        /* 响应式布局 */
+        @media (max-width: 768px) {
+            .gallery-item {
+                width: 100px;
+                height: 68px;
+            }
+            
+            .gallery-row {
+                gap: 10px;
+            }
+
+            .page-title {
+                font-size: 56px;
+            }
+
+            .page-desc {
+                font-size: 28px;
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 点击三角形效果容器 -->
+    <div class="click-triangle-container" id="clickTriangleContainer"></div>
+
+    <div class="navbar">
+        <a href="#box1" class="nav-item">首页</a>
+        <a href="#box2" class="nav-item">经典车型</a>
+        <a href="#box3" class="nav-item">设计画廊</a>
+        <a href="#box4" class="nav-item">品牌档案</a>
+        <a href="#box5" class="nav-item">关于本站</a>
+    </div>
+
+    <!-- 1 首页 -->
+    <div id="box1" class="module">
+        <!-- 科幻风格动态几何背景 -->
+        <div class="scifi-bg">
+            <!-- 3D漂浮背景图片 -->
+            <div class="bg-image-3d img1"></div>
+            <div class="bg-image-3d img2"></div>
+            <div class="bg-image-3d img3"></div>
+            <div class="bg-image-3d img4"></div>
+            <div class="bg-image-3d img5"></div>
+            <div class="bg-image-3d img6"></div>
+            <div class="bg-image-3d img7"></div>
+            
+            <!-- 形状1 - 八面体 -->
+            <div class="floating-shape shape-octahedron"></div>
+            
+            <!-- 形状2 - 立方体框架 -->
+            <div class="floating-shape shape-cube">
+                <div class="cube-frame">
+                    <div class="cube-face front"></div>
+                    <div class="cube-face back"></div>
+                    <div class="cube-face right"></div>
+                    <div class="cube-face left"></div>
+                    <div class="cube-face top"></div>
+                    <div class="cube-face bottom"></div>
+                </div>
+            </div>
+            
+            <!-- 形状3 - 圆环组合 -->
+            <div class="floating-shape shape-rings">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+            </div>
+            
+            <!-- 形状4 - 星形多面体 -->
+            <div class="floating-shape shape-star">
+                <div class="star-poly"></div>
+            </div>
+        </div>
+        
+        <div class="light-trail"></div>
+        <div class="trail"></div>
+        <div class="car-wrapper">
+            <div class="geometry-car">
+                <!-- 科幻风格视觉拖尾特效 -->
+                <div class="sci-fi-trail">
+                    <!-- 发光粒子 -->
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    
+                    <!-- 动态渐变主拖尾 -->
+                    <div class="main-trail"></div>
+                    
+                    <!-- 三角形光刃 -->
+                    <div class="light-blade top"></div>
+                    <div class="light-blade bottom"></div>
+                    
+                    <!-- 光晕扩散 -->
+                    <div class="glow-ring"></div>
+                    <div class="glow-ring"></div>
+                    <div class="glow-ring"></div>
+                    
+                    <!-- 能量波纹 -->
+                    <div class="energy-wave"></div>
+                    <div class="energy-wave"></div>
+                    <div class="energy-wave"></div>
+                    
+                    <!-- 几何图形尾迹 -->
+                    <div class="geo-trail square"></div>
+                    <div class="geo-trail circle"></div>
+                    <div class="geo-trail triangle"></div>
+                    <div class="geo-trail diamond"></div>
+                    
+                    <!-- 速度感应效果 -->
+                    <div class="speed-indicator"></div>
+                </div>
+                
+                <div class="body"></div>
+                <div class="nose"></div>
+                <div class="cockpit"></div>
+                <div class="line"></div>
+                <div class="wheel front"></div>
+                <div class="wheel rear"></div>
+            </div>
+        </div>
+        <h1 class="title">HYPER RACING</h1>
+        <p class="subtitle">速度即艺术 · 机械即诗篇</p>
+        <a href="#box2" class="btn">进入鉴赏</a>
+    </div>
+
+    <!-- 2 经典车型 -->
+    <div id="box2" class="module">
+        <h2 class="page-title">传奇经典 · 永恒超跑</h2>
+        <p class="page-desc">跨越时代的速度传奇，每一台都是工业设计的巅峰之作，承载着历史与激情的永恒印记。</p>
+        
+        <div class="gallery-container">
+            <div class="gallery-row" id="row1">
+                <div class="gallery-row-wrapper">
+                    <div class="gallery-item" id="gallery-img-1"><img src="1.jpg" alt="超跑1"></div>
+                    <div class="gallery-item" id="gallery-img-2"><img src="2.jpg" alt="超跑2"></div>
+                    <div class="gallery-item" id="gallery-img-3"><img src="3.jpg" alt="超跑3"></div>
+                    <div class="gallery-item" id="gallery-img-4"><img src="4.jpg" alt="超跑4 - 布加迪"></div>
+                    <div class="gallery-item" id="gallery-img-5"><img src="5.jpg" alt="超跑5 - 柯尼塞格"></div>
+                    <div class="gallery-item" id="gallery-img-6"><img src="6.jpg" alt="超跑6 - 迈凯伦"></div>
+                    <div class="gallery-item" id="gallery-img-7"><img src="7.webp" alt="超跑7"></div>
+                </div>
+            </div>
+            
+            <div class="gallery-row" id="row2">
+                <div class="gallery-row-wrapper">
+                    <div class="gallery-item" id="gallery-img-8"><img src="8.jpg" alt="超跑8"></div>
+                    <div class="gallery-item" id="gallery-img-9"><img src="9.webp" alt="超跑9"></div>
+                    <div class="gallery-item" id="gallery-img-10"><img src="10.jpg" alt="超跑10"></div>
+                    <div class="gallery-item" id="gallery-img-11"><img src="11.jpg" alt="超跑11"></div>
+                    <div class="gallery-item" id="gallery-img-12"><img src="12.jpg" alt="超跑12"></div>
+                    <div class="gallery-item" id="gallery-img-13"><img src="13.jpg" alt="超跑13"></div>
+                    <div class="gallery-item" id="gallery-img-14"><img src="14.jpg" alt="超跑14"></div>
+                </div>
+            </div>
+            
+            <div class="scroll-hint" id="expandButton">
+                <span>滚动鼠标轮展开更多</span>
+                <div class="scroll-indicator"></div>
+            </div>
+            
+            <!-- 展开后的网格布局 -->
+            <div class="expanded-gallery" id="expandedGallery">
+                <div class="expanded-item">
+                    <img data-src="1.jpg" alt="超跑1" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="2.jpg" alt="超跑2" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="3.jpg" alt="超跑3" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="4.jpg" alt="超跑4 - 布加迪" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="5.jpg" alt="超跑5 - 柯尼塞格" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="6.jpg" alt="超跑6 - 迈凯伦" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="7.webp" alt="超跑7" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="8.jpg" alt="超跑8" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="9.webp" alt="超跑9" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="10.jpg" alt="超跑10" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="11.jpg" alt="超跑11" loading="lazy">
+                </div>
+                <div class="expanded-item">
+                    <img data-src="12.jpg" alt="超跑12" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 设计画廊 -->
+    <div id="box3" class="module">
+        <canvas id="flowCanvas"></canvas>
+        <div class="box3-content">
+            <h2 class="page-title">设计画廊 · 线条美学</h2>
+            <p class="page-desc">光影、曲面、空气动力学与艺术灵感的完美融合，用设计定义未来出行的美学边界。</p>
+            <div class="design-highlights">
+                <div class="geo-card">
+                    <div class="geo-icon">◍</div>
+                    <h4>光影脉络</h4>
+                    <p>动态流光曲面，捕捉每一帧速度痕迹</p>
+                </div>
+                <div class="geo-card">
+                    <div class="geo-icon">⌒</div>
+                    <h4>空气动力学雕塑</h4>
+                    <p>流畅低阻型格，与风共舞的几何语言</p>
+                </div>
+                <div class="geo-card">
+                    <div class="geo-icon">⟡</div>
+                    <h4>未来主义线条</h4>
+                    <p>简约曲线之下，暗藏刚毅与暴烈</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 品牌档案馆 -->
+    <div id="box4" class="module">
+        <h2 class="page-title">品牌档案 · 匠心传承</h2>
+        <p class="page-desc">德系精密、意式激情、英式优雅、日式匠造、美式力量，每一种风格都自成传奇。</p>
+    </div>
+
+    <!-- 5 关于本站 -->
+    <div id="box5" class="module">
+        <h2 class="page-title">关于本站 · 艺术初心</h2>
+        <p class="page-desc">我们专注于顶级超跑的艺术鉴赏，以极致视觉呈现机械美学，致敬速度与设计的最高信仰。</p>
+    </div>
+
+    <script>
+        document.querySelectorAll('.nav-item, .btn').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Box2 无限循环滚动功能
+        class InfiniteGallery {
+            constructor(rowElement, rowIndex) {
+                this.row = rowElement;
+                this.wrapper = rowElement.querySelector('.gallery-row-wrapper');
+                this.items = Array.from(this.wrapper.querySelectorAll('.gallery-item'));
+                this.itemWidth = this.items[0].offsetWidth;
+                this.gap = 10;
+                this.scrollPosition = 0;
+                this.isAnimating = false;
+                this.wheelTimeout = null;
+                this.rowIndex = rowIndex; // 0代表row1，1代表row2
+                
+                // 复制图片实现无限循环
+                this.initDuplicate();
+                
+                this.init();
+            }
+            
+            initDuplicate() {
+                // 复制所有图片并添加到末尾
+                const duplicates = this.items.map(item => item.cloneNode(true));
+                duplicates.forEach(duplicate => {
+                    this.wrapper.appendChild(duplicate);
+                });
+                // 更新items数组
+                this.items = Array.from(this.wrapper.querySelectorAll('.gallery-item'));
+                this.totalWidth = this.items.length * (this.itemWidth + this.gap);
+                this.halfWidth = this.totalWidth / 2;
+            }
+            
+            init() {
+                // 鼠标滚轮事件
+                this.row.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    this.handleWheel(e);
+                }, { passive: false });
+                
+                // 图片点击跳转事件
+                this.setupClickEvents();
+            }
+            
+            setupClickEvents() {
+                this.items.forEach((item, index) => {
+                    // 计算实际页面索引
+                    let actualIndex;
+                    if (index < this.items.length / 2) {
+                        // 原始图片
+                        actualIndex = index + 1 + (this.rowIndex * 7);
+                    } else {
+                        // 复制的图片
+                        actualIndex = (index - this.items.length / 2) + 1 + (this.rowIndex * 7);
+                    }
+                    
+                    item.style.cursor = 'pointer';
+                    item.addEventListener('click', () => {
+                        if (actualIndex === 1) {
+                            window.location.href = 'blank_page.html';
+                        } else {
+                            window.location.href = 'blank_page_' + actualIndex + '.html';
+                        }
+                    });
+                });
+            }
+            
+            handleWheel(e) {
+                // 防抖动机制
+                if (this.wheelTimeout) {
+                    clearTimeout(this.wheelTimeout);
+                }
+                
+                this.wheelTimeout = setTimeout(() => {
+                    if (this.isAnimating) return;
+                    
+                    // 计算滚动方向和距离
+                    const direction = e.deltaY > 0 ? 1 : -1;
+                    const scrollAmount = (this.itemWidth + this.gap) * Math.abs(direction);
+                    
+                    this.scrollBy(direction * scrollAmount);
+                }, 10);
+            }
+            
+            scrollBy(distance) {
+                this.isAnimating = true;
+                this.scrollPosition += distance;
+                
+                // 检查是否需要重置位置实现无缝循环
+                this.checkLoop();
+                
+                this.wrapper.style.transform = `translateX(${-this.scrollPosition}px)`;
+                
+                // 动画结束后重置isAnimating状态
+                setTimeout(() => {
+                    this.isAnimating = false;
+                }, 400);
+            }
+            
+            checkLoop() {
+                // 当滚动到第二组图片的开头时，无缝跳回第一组
+                if (this.scrollPosition >= this.halfWidth) {
+                    this.wrapper.style.transition = 'none';
+                    this.scrollPosition -= this.halfWidth;
+                    this.wrapper.style.transform = `translateX(${-this.scrollPosition}px)`;
+                    
+                    // 强制重排，确保transition恢复生效
+                    this.wrapper.offsetHeight;
+                    this.wrapper.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                } 
+                // 当滚动到第一组图片的开头时，无缝跳到第二组
+                else if (this.scrollPosition < 0) {
+                    this.wrapper.style.transition = 'none';
+                    this.scrollPosition += this.halfWidth;
+                    this.wrapper.style.transform = `translateX(${-this.scrollPosition}px)`;
+                    
+                    // 强制重排
+                    this.wrapper.offsetHeight;
+                    this.wrapper.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                }
+            }
+        }
+        
+        // 初始化两个画廊行
+        const row1 = document.getElementById('row1');
+        const row2 = document.getElementById('row2');
+        
+        if (row1) new InfiniteGallery(row1, 0);
+        if (row2) new InfiniteGallery(row2, 1);
+        
+        // Box2 展开功能
+        const expandButton = document.getElementById('expandButton');
+        const expandedGallery = document.getElementById('expandedGallery');
+        const galleryRows = document.querySelectorAll('.gallery-row');
+        
+        if (expandButton && expandedGallery) {
+            expandButton.addEventListener('click', () => {
+                expandButton.classList.toggle('expanded');
+                expandedGallery.classList.toggle('active');
+                
+                // 切换文字
+                const span = expandButton.querySelector('span');
+                if (expandButton.classList.contains('expanded')) {
+                    span.textContent = '收起更多';
+                    // 隐藏原始行
+                    galleryRows.forEach(row => {
+                        row.style.opacity = '0';
+                        row.style.height = '0';
+                        row.style.margin = '0';
+                        row.style.padding = '0';
+                        row.style.overflow = 'hidden';
+                        row.style.transition = 'all 0.6s ease';
+                    });
+                } else {
+                    span.textContent = '滚动鼠标轮展开更多';
+                    // 显示原始行
+                    galleryRows.forEach(row => {
+                        row.style.opacity = '1';
+                        row.style.height = 'auto';
+                        row.style.margin = '0 0 20px 0';
+                        row.style.padding = '10px 0';
+                        row.style.overflow = 'hidden';
+                    });
+                }
+            });
+        }
+
+
+        
+        // 图片懒加载
+        const lazyImages = document.querySelectorAll('img[data-src]');
+        
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+        
+        lazyImages.forEach(img => {
+            imageObserver.observe(img);
+        });
+
+        // ========================================
+        // Box1 图片序列轮播系统 - 每次显示3张图片
+        // ========================================
+        (function initBgImageSequencer() {
+            const bgImages = document.querySelectorAll('.bg-image-3d');
+            if (bgImages.length === 0) return;
+
+            const IMAGE_COUNT = bgImages.length;
+            const GROUP_SIZE = 3;
+            const PHASE_DURATION = 2500;
+            const TRANSITION_DURATION = 600;
+
+            const groups = [
+                [0, 2, 4],
+                [1, 3, 5],
+                [6, 0, 2],
+                [1, 4, 6],
+                [3, 5, 0],
+                [2, 4, 6]
+            ];
+
+            let currentGroupIndex = 0;
+            let isTransitioning = false;
+
+            function updateVisibility(activeIndices) {
+                bgImages.forEach((img, i) => {
+                    if (activeIndices.includes(i)) {
+                        img.classList.add('active');
+                    } else {
+                        img.classList.remove('active');
+                    }
+                });
+            }
+
+            function moveToNextGroup() {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                currentGroupIndex = (currentGroupIndex + 1) % groups.length;
+                const activeIndices = groups[currentGroupIndex];
+
+                updateVisibility(activeIndices);
+
+                setTimeout(() => {
+                    isTransitioning = false;
+                }, TRANSITION_DURATION);
+            }
+
+            function init() {
+                bgImages.forEach(img => img.classList.remove('active'));
+
+                const initialIndices = groups[0];
+                updateVisibility(initialIndices);
+
+                setInterval(moveToNextGroup, PHASE_DURATION);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+
+        // ========================================
+        // 点击三角形特效系统（从右侧向左侧移动）
+        // ========================================
+        const clickTriangleContainer = document.getElementById('clickTriangleContainer');
+        let diffusionPhase = 0;
+        const MIN_DIFFUSION = 30;
+        const MAX_DIFFUSION = 60;
+        const PHASE_SPEED = 0.02;
+
+        // 更新扩散范围相位
+        function updateDiffusionPhase() {
+            diffusionPhase += PHASE_SPEED;
+            requestAnimationFrame(updateDiffusionPhase);
+        }
+        updateDiffusionPhase();
+
+        // 计算当前扩散范围（正弦波在30-60px间平滑变化）
+        function getCurrentDiffusionRange() {
+            const sineValue = (Math.sin(diffusionPhase) + 1) / 2;
+            return MIN_DIFFUSION + sineValue * (MAX_DIFFUSION - MIN_DIFFUSION);
+        }
+
+        // 三角形点击事件 - 根据点击位置应用不同动画
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            const clickedBox1 = target.closest('#box1');
+            const clickedBox2 = target.closest('#box2');
+
+            if (clickedBox1) {
+                // Box1: 从右侧向左侧移动
+                createHorizontalTriangles(e.clientX, e.clientY);
+            } else if (clickedBox2) {
+                // Box2: 保持原有向四周扩散的动画
+                createRadialTriangles(e.clientX, e.clientY);
+            } else {
+                // 其他区域: 默认向四周扩散
+                createRadialTriangles(e.clientX, e.clientY);
+            }
+        });
+
+        // 创建多个三角形（通用函数）
+        function createClickTriangles(x, y) {
+            const triangleCount = Math.floor(Math.random() * 8) + 12;
+            const currentDiffusion = getCurrentDiffusionRange();
+
+            for (let i = 0; i < triangleCount; i++) {
+                setTimeout(() => {
+                    createSingleTriangle(x, y, i, currentDiffusion);
+                }, i * 15);
+            }
+        }
+
+        // Box1用：从右侧向左侧移动的三角形
+        function createHorizontalTriangles(x, y) {
+            const triangleCount = Math.floor(Math.random() * 8) + 12;
+            const currentDiffusion = getCurrentDiffusionRange();
+
+            for (let i = 0; i < triangleCount; i++) {
+                setTimeout(() => {
+                    createHorizontalSingleTriangle(x, y, currentDiffusion);
+                }, i * 15);
+            }
+        }
+
+        // Box2用：从中心向四周扩散的三角形
+        function createRadialTriangles(x, y) {
+            const triangleCount = Math.floor(Math.random() * 8) + 12;
+            const currentDiffusion = getCurrentDiffusionRange();
+
+            for (let i = 0; i < triangleCount; i++) {
+                setTimeout(() => {
+                    createRadialSingleTriangle(x, y, currentDiffusion);
+                }, i * 15);
+            }
+        }
+
+        // 创建单个三角形 - 从右侧向左侧移动（Box1用）
+        function createHorizontalSingleTriangle(x, y, diffusionRange) {
+            const triangle = document.createElement('div');
+            const isBlue = Math.random() > 0.5;
+            triangle.className = `click-triangle ${isBlue ? 'blue' : 'red'}`;
+
+            const size = Math.random() * 5 + 3;
+            const scaleFactor = diffusionRange / 45;
+            const scaledSize = size * scaleFactor;
+            const borderSize = scaledSize;
+
+            triangle.style.borderLeft = `${borderSize}px solid transparent`;
+            triangle.style.borderRight = `${borderSize}px solid transparent`;
+
+            if (isBlue) {
+                triangle.style.borderBottom = `${borderSize * 2}px solid #00f0ff`;
+                triangle.style.filter = `drop-shadow(0 0 ${scaledSize}px rgba(0, 240, 255, 0.8))`;
+            } else {
+                triangle.style.borderBottom = `${borderSize * 2}px solid #ff00cc`;
+                triangle.style.filter = `drop-shadow(0 0 ${scaledSize}px rgba(255, 0, 204, 0.8))`;
+            }
+
+            const startX = window.innerWidth + 50;
+            const startY = y + (Math.random() - 0.5) * 200;
+            const endX = -150;
+
+            triangle.style.left = `${startX}px`;
+            triangle.style.top = `${startY}px`;
+
+            clickTriangleContainer.appendChild(triangle);
+            triangle.offsetHeight;
+
+            const animationDuration = 1.0 + (diffusionRange / MAX_DIFFUSION) * 0.4;
+
+            triangle.style.transition = `left ${animationDuration}s cubic-bezier(0.16, 1, 0.3, 1), top ${animationDuration}s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity ${animationDuration}s ease-out`;
+            triangle.style.left = `${endX}px`;
+            triangle.style.top = `${startY + (Math.random() - 0.5) * 50}px`;
+            triangle.style.opacity = '0';
+
+            setTimeout(() => {
+                if (triangle.parentNode) {
+                    triangle.parentNode.removeChild(triangle);
+                }
+            }, animationDuration * 1000);
+        }
+
+        // 创建单个三角形 - 从中心向四周扩散（Box2用，原有效果）
+        function createRadialSingleTriangle(x, y, diffusionRange) {
+            const triangle = document.createElement('div');
+            const isBlue = Math.random() > 0.5;
+            triangle.className = `click-triangle ${isBlue ? 'blue' : 'red'}`;
+
+            const angle = Math.random() * 360;
+            const distanceVariation = diffusionRange * (0.5 + Math.random() * 0.5);
+            const distance = distanceVariation;
+            const size = Math.random() * 5 + 3;
+            const scaleFactor = diffusionRange / 45;
+            const scaledSize = size * scaleFactor;
+            const borderSize = scaledSize;
+
+            triangle.style.borderLeft = `${borderSize}px solid transparent`;
+            triangle.style.borderRight = `${borderSize}px solid transparent`;
+
+            if (isBlue) {
+                triangle.style.borderBottom = `${borderSize * 2}px solid #00f0ff`;
+                triangle.style.filter = `drop-shadow(0 0 ${scaledSize}px rgba(0, 240, 255, 0.8))`;
+            } else {
+                triangle.style.borderBottom = `${borderSize * 2}px solid #ff00cc`;
+                triangle.style.filter = `drop-shadow(0 0 ${scaledSize}px rgba(255, 0, 204, 0.8))`;
+            }
+
+            const endX = x + Math.cos(angle * Math.PI / 180) * distance;
+            const endY = y + Math.sin(angle * Math.PI / 180) * distance;
+
+            triangle.style.left = `${x}px`;
+            triangle.style.top = `${y}px`;
+
+            clickTriangleContainer.appendChild(triangle);
+            triangle.offsetHeight;
+
+            const animationDuration = 1.0 + (diffusionRange / MAX_DIFFUSION) * 0.4;
+            const rotation = Math.random() * 720 - 360;
+
+            triangle.style.transition = `all ${animationDuration}s cubic-bezier(0.16, 1, 0.3, 1)`;
+            triangle.style.left = `${endX}px`;
+            triangle.style.top = `${endY}px`;
+            triangle.style.transform = `translate(-50%, -50%) rotate(${rotation}deg) scale(0.2)`;
+            triangle.style.opacity = '0';
+
+            setTimeout(() => {
+                if (triangle.parentNode) {
+                    triangle.parentNode.removeChild(triangle);
+                }
+            }, animationDuration * 1000);
+        }
+
+        // Box3 Canvas流动背景动画
+        (function initBox3Canvas() {
+            const canvas = document.getElementById('flowCanvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let time = 0;
+            let animationId;
+
+            function resizeCanvas() {
+                const container = canvas.parentElement;
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+                width = canvas.width;
+                height = canvas.height;
+            }
+
+            function drawFlowField() {
+                if (!ctx) return;
+                ctx.clearRect(-50, -50, width + 100, height + 100);
+
+                // 深邃科技感背景 - 填充整个容器
+                const grad = ctx.createLinearGradient(0, 0, width, height);
+                grad.addColorStop(0, '#03060e');
+                grad.addColorStop(0.5, '#0a1628');
+                grad.addColorStop(1, '#091a2c');
+                ctx.fillStyle = grad;
+                ctx.fillRect(-50, -50, width + 100, height + 100);
+
+                // 动态流动曲线组 - 延伸至边界外
+                const t = time * 0.004;
+
+                // 曲线1 - 主速度弧线 (从左下延伸到右上)
+                ctx.beginPath();
+                ctx.moveTo(-100, height + 50);
+                ctx.bezierCurveTo(
+                    width * 0.2 + 80 * Math.sin(t * 0.7), height * 0.25,
+                    width * 0.7 + 90 * Math.sin(t * 0.5), height * 0.65,
+                    width + 100, -50
+                );
+                ctx.strokeStyle = '#3bc9ff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 曲线2 - 粉色副弧线
+                ctx.beginPath();
+                ctx.moveTo(-80, height + 80);
+                ctx.bezierCurveTo(
+                    width * 0.15 + 60 * Math.cos(t * 0.6), height * 0.4,
+                    width * 0.75 + 70 * Math.sin(t * 0.8), height * 0.55,
+                    width + 120, -30
+                );
+                ctx.strokeStyle = '#ff66cc';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // 曲线3 - 优雅S形曲线
+                ctx.beginPath();
+                ctx.moveTo(-50, height * 0.3);
+                ctx.bezierCurveTo(
+                    width * 0.3 + 50 * Math.sin(t * 0.5), height * 0.1,
+                    width * 0.7 + 60 * Math.cos(t * 0.7), height * 0.85,
+                    width + 80, height + 50
+                );
+                ctx.strokeStyle = '#89f0ff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // 曲线4 - 底部辅助弧线
+                ctx.beginPath();
+                ctx.moveTo(-60, height + 30);
+                ctx.bezierCurveTo(
+                    width * 0.25 + 40 * Math.sin(t * 0.9), height * 0.7,
+                    width * 0.65 + 50 * Math.cos(t * 0.6), height * 0.5,
+                    width + 60, height * 0.15
+                );
+                ctx.strokeStyle = 'rgba(59, 201, 255, 0.6)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // 曲线5 - 顶部辅助曲线
+                ctx.beginPath();
+                ctx.moveTo(-30, -20);
+                ctx.bezierCurveTo(
+                    width * 0.4 + 70 * Math.sin(t * 0.8), height * 0.35,
+                    width * 0.6 + 80 * Math.cos(t * 0.5), height * 0.2,
+                    width + 100, height * 0.5
+                );
+                ctx.strokeStyle = 'rgba(255, 102, 204, 0.5)';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // 动态粒子群 - 仅5个粒子，战略定位
+                const particles = [
+                    { xRatio: 0.15, yRatio: 0.35, size: 4, color: '#3bc9ff', phase: 0 },
+                    { xRatio: 0.4, yRatio: 0.65, size: 3.5, color: '#ff66cc', phase: 1.2 },
+                    { xRatio: 0.65, yRatio: 0.3, size: 4.5, color: '#89f0ff', phase: 2.4 },
+                    { xRatio: 0.85, yRatio: 0.55, size: 3, color: '#3bc9ff', phase: 3.6 },
+                    { xRatio: 0.5, yRatio: 0.15, size: 5, color: '#ff66cc', phase: 4.8 }
+                ];
+
+                particles.forEach((p, i) => {
+                    const phase = (p.phase + time * 0.006);
+                    const x = width * p.xRatio + 30 * Math.sin(phase);
+                    const y = height * p.yRatio + 25 * Math.cos(phase * 0.8);
+
+                    // 主光晕
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = p.color;
+                    ctx.fill();
+
+                    // 次级光晕
+                    ctx.beginPath();
+                    ctx.arc(x + p.size * 0.8, y - p.size * 0.5, p.size * 0.6, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.fill();
+                });
+
+                ctx.shadowBlur = 0;
+
+                // 悬浮几何三角形装饰
+                ctx.beginPath();
+                ctx.moveTo(width - 60, 50);
+                ctx.lineTo(width - 30, 20);
+                ctx.lineTo(width - 20, 60);
+                ctx.fillStyle = 'rgba(255, 102, 204, 0.25)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(40, height - 60);
+                ctx.lineTo(70, height - 90);
+                ctx.lineTo(90, height - 50);
+                ctx.fillStyle = 'rgba(59, 201, 255, 0.25)';
+                ctx.fill();
+            }
+
+            function animate() {
+                if (!canvas.isConnected) return;
+                time++;
+                drawFlowField();
+                animationId = requestAnimationFrame(animate);
+            }
+
+            function initCanvas() {
+                resizeCanvas();
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    drawFlowField();
+                });
+                animate();
+            }
+
+            initCanvas();
+
+            window.addEventListener('beforeunload', () => {
+                if (animationId) cancelAnimationFrame(animationId);
+            });
+        })();
+    </script>
+
+</body>
+</html>
